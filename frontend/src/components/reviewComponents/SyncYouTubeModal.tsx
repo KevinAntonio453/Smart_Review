@@ -70,51 +70,151 @@ export function SyncYouTubeModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl p-6 relative">
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(20, 26, 23, 0.65)',
+        backdropFilter: 'blur(5px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 100,
+        padding: '16px',
+      }}
+      onClick={onClose}
+    >
+      <div
+        style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--line)',
+          borderRadius: '14px',
+          width: '100%',
+          maxWidth: '560px',
+          maxHeight: '90vh',
+          display: 'flex',
+          flexDirection: 'column',
+          boxShadow: '0 25px 50px rgba(0,0,0,0.25)',
+          overflowY: 'auto',
+          padding: '24px 28px',
+          position: 'relative',
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Botón cerrar */}
         <button
           onClick={onClose}
           disabled={loading}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors text-xl font-bold"
+          style={{
+            position: 'absolute',
+            top: '16px',
+            right: '18px',
+            background: 'none',
+            border: 'none',
+            color: 'var(--muted)',
+            fontSize: '22px',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+            lineHeight: 1,
+          }}
         >
-          ✕
+          ×
         </button>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-red-600/20 text-red-500 border border-red-500/30 flex items-center justify-center text-xl font-bold">
+        {/* Encabezado */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+          <div
+            style={{
+              width: '42px',
+              height: '42px',
+              borderRadius: '10px',
+              background: 'rgba(220, 38, 38, 0.12)',
+              color: '#dc2626',
+              border: '1px solid rgba(220, 38, 38, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '18px',
+              fontWeight: 'bold',
+            }}
+          >
             ▶
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-white">Analizar Opiniones de YouTube</h3>
-            <p className="text-xs text-slate-400">
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--ink)' }}>
+              Analizar Opiniones de YouTube
+            </h3>
+            <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'var(--muted)' }}>
               Extrae comentarios de reseñas, pruebas o críticas y califícalas con IA
             </p>
           </div>
         </div>
 
+        {/* Alerta de error */}
         {error && (
-          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm">
+          <div
+            style={{
+              marginBottom: '16px',
+              padding: '12px 14px',
+              background: 'rgba(220, 38, 38, 0.08)',
+              border: '1px solid rgba(220, 38, 38, 0.25)',
+              borderRadius: '8px',
+              color: '#dc2626',
+              fontSize: '13px',
+            }}
+          >
             {error}
           </div>
         )}
 
+        {/* Progreso */}
         {progreso && (
-          <div className="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-sm flex items-center gap-2">
-            <span className="animate-spin">🔄</span> {progreso}
+          <div
+            style={{
+              marginBottom: '16px',
+              padding: '12px 14px',
+              background: 'rgba(16, 185, 129, 0.1)',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
+              borderRadius: '8px',
+              color: '#059669',
+              fontSize: '13px',
+              fontWeight: 500,
+            }}
+          >
+            {progreso}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Selector de entidad si no viene prefijada */}
           {!entidadActual && entidades.length > 0 && (
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  letterSpacing: '0.5px',
+                  color: 'var(--muted)',
+                  textTransform: 'uppercase',
+                  marginBottom: '6px',
+                }}
+              >
                 Aplicación a Evaluar
               </label>
               <select
                 value={entidadId}
                 onChange={(e) => setEntidadId(e.target.value)}
                 disabled={loading}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-red-500 transition-colors"
+                style={{
+                  width: '100%',
+                  background: 'var(--bg)',
+                  border: '1px solid var(--line)',
+                  borderRadius: '8px',
+                  padding: '10px 12px',
+                  color: 'var(--ink)',
+                  fontSize: '13px',
+                }}
               >
                 {entidades.map((ent) => (
                   <option key={ent.id} value={ent.id}>
@@ -125,26 +225,48 @@ export function SyncYouTubeModal({
             </div>
           )}
 
+          {/* Entidad seleccionada */}
           {entidadElegida && (
-            <div className="p-3 bg-slate-800/60 border border-slate-700/50 rounded-xl flex items-center gap-3">
+            <div
+              style={{
+                padding: '10px 14px',
+                background: 'var(--bg)',
+                border: '1px solid var(--line)',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
               {entidadElegida.icono_url ? (
                 <img
                   src={entidadElegida.icono_url}
                   alt={entidadElegida.nombre}
-                  className="w-8 h-8 rounded-lg object-cover"
+                  style={{ width: '30px', height: '30px', borderRadius: '6px', objectFit: 'cover' }}
                 />
               ) : (
-                <span className="text-lg">📱</span>
+                <span style={{ fontSize: '18px' }}></span>
               )}
-              <div className="text-xs">
-                <span className="text-slate-400">Vinculando opiniones a:</span>{' '}
-                <strong className="text-white">{entidadElegida.nombre}</strong>
+              <div style={{ fontSize: '12px' }}>
+                <span style={{ color: 'var(--muted)' }}>Vinculando opiniones a:</span>{' '}
+                <strong style={{ color: 'var(--ink)' }}>{entidadElegida.nombre}</strong>
               </div>
             </div>
           )}
 
+          {/* Input de URL de YouTube */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label
+              style={{
+                display: 'block',
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.5px',
+                color: 'var(--muted)',
+                textTransform: 'uppercase',
+                marginBottom: '6px',
+              }}
+            >
               Enlace o ID del Video de YouTube
             </label>
             <input
@@ -153,31 +275,71 @@ export function SyncYouTubeModal({
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               disabled={loading}
-              className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-red-500 transition-colors"
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                background: 'var(--bg)',
+                border: '1px solid var(--line)',
+                borderRadius: '8px',
+                padding: '10px 14px',
+                color: 'var(--ink)',
+                fontSize: '13px',
+                outline: 'none',
+              }}
             />
           </div>
 
+          {/* Vista previa de miniatura */}
           {videoId && (
-            <div className="relative rounded-xl overflow-hidden border border-slate-700/60 bg-black/40">
+            <div
+              style={{
+                position: 'relative',
+                borderRadius: '8px',
+                overflow: 'hidden',
+                border: '1px solid var(--line)',
+                background: '#000',
+              }}
+            >
               <img
                 src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
                 alt="Vista previa del video"
-                className="w-full h-32 object-cover opacity-80"
+                style={{ width: '100%', height: '140px', objectFit: 'cover', opacity: 0.85 }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent flex items-end p-2.5">
-                <span className="text-xs text-white bg-red-600/80 px-2 py-0.5 rounded font-medium flex items-center gap-1">
-                  ▶ Video detectado ({videoId})
-                </span>
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '8px',
+                  left: '10px',
+                  fontSize: '11px',
+                  color: '#ffffff',
+                  background: 'rgba(220, 38, 38, 0.9)',
+                  padding: '3px 8px',
+                  borderRadius: '4px',
+                  fontWeight: 600,
+                }}
+              >
+                ▶ Video detectado ({videoId})
               </div>
             </div>
           )}
 
+          {/* Slider de cantidad */}
           <div>
-            <div className="flex justify-between items-center mb-1.5">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <label
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  letterSpacing: '0.5px',
+                  color: 'var(--muted)',
+                  textTransform: 'uppercase',
+                }}
+              >
                 Límite de Comentarios a Procesar
               </label>
-              <span className="text-xs font-bold text-red-400">{cantidad} comentarios</span>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#dc2626' }}>
+                {cantidad} comentarios
+              </span>
             </div>
             <input
               type="range"
@@ -187,43 +349,66 @@ export function SyncYouTubeModal({
               value={cantidad}
               onChange={(e) => setCantidad(Number(e.target.value))}
               disabled={loading}
-              className="w-full accent-red-500 cursor-pointer"
+              style={{ width: '100%', accentColor: '#dc2626', cursor: 'pointer' }}
             />
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>
               <span>10 rápidos</span>
               <span>30 balanceado</span>
               <span>100 profundo</span>
             </div>
           </div>
 
-          <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-xl text-xs text-slate-300 leading-relaxed">
-            💡 <strong>¿Cómo funciona?</strong> En YouTube los usuarios no eligen estrellas. La IA de ReviewIQ
+          {/* Mensaje explicativo */}
+          <div
+            style={{
+              padding: '12px 14px',
+              background: 'rgba(220, 38, 38, 0.05)',
+              border: '1px solid rgba(220, 38, 38, 0.15)',
+              borderRadius: '8px',
+              fontSize: '12px',
+              color: 'var(--ink)',
+              lineHeight: '1.5',
+            }}
+          >
+            <strong>¿Cómo funciona?</strong> En YouTube los usuarios no eligen estrellas. La IA de ReviewIQ
             analiza el texto de cada comentario, predice su calificación (1–5★), detecta elogios o quejas en las 5 dimensiones
             y recalcula el Semáforo de la app.
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          {/* Botones de acción */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '4px' }}>
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 text-sm text-slate-400 hover:text-white transition-colors"
+              style={{
+                padding: '8px 16px',
+                fontSize: '13px',
+                background: 'none',
+                border: '1px solid var(--line)',
+                borderRadius: '6px',
+                color: 'var(--muted)',
+                cursor: 'pointer',
+              }}
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading || !videoUrl.trim()}
-              className="px-5 py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-lg shadow-red-500/20 hover:from-red-500 hover:to-rose-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              style={{
+                padding: '9px 20px',
+                fontSize: '13px',
+                fontWeight: 600,
+                borderRadius: '6px',
+                background: '#dc2626',
+                color: '#ffffff',
+                border: 'none',
+                cursor: loading || !videoUrl.trim() ? 'not-allowed' : 'pointer',
+                opacity: loading || !videoUrl.trim() ? 0.6 : 1,
+              }}
             >
-              {loading ? (
-                <>
-                  <span className="animate-spin text-sm">🔄</span>
-                  Procesando con IA...
-                </>
-              ) : (
-                'Iniciar Análisis'
-              )}
+              {loading ? 'Procesando con IA...' : 'Iniciar Análisis'}
             </button>
           </div>
         </form>
@@ -231,4 +416,3 @@ export function SyncYouTubeModal({
     </div>
   )
 }
-

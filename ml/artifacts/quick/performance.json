@@ -1,0 +1,30 @@
+{
+  "model_id": "reviewiq-quick-92a97e9b7750362b",
+  "mode": "quick",
+  "scope": "local Predictor.predict, no HTTP; synthetic phrases; one process and one computation thread",
+  "package_load_sec": 0.3488076999929035,
+  "cold_first_prediction_sec": 1.4497303999960423,
+  "warmup_single_calls": 3,
+  "single": {
+    "calls": 30,
+    "p50_ms": 5.89235000370536,
+    "p95_ms": 7.593840001936769
+  },
+  "batch_100": {
+    "calls": 7,
+    "p50_ms": 52.012500003911555,
+    "p95_ms": 54.00089999748161
+  },
+  "baseline_rss_mib": 142.0390625,
+  "idle_loaded_rss_mib": 240.64453125,
+  "sampled_process_peak_rss_mib": 251.4453125,
+  "artifact_bytes": 1077223,
+  "machine": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.14.7",
+    "cpu": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "logical_cpus": 12,
+    "ram_total_gib": 7.349113464355469
+  },
+  "limitation": "Not an API benchmark. Batch percentile uses seven observations; RSS is sampled every 50ms and includes the interpreter and loaded libraries."
+}

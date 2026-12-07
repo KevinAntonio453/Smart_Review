@@ -12,6 +12,14 @@ from backend.api.service import model_service
 from .models import Entidad, ComentarioCrudo, DiagnosticoIQ
 from .dimensions import calcular_semaforo_entidad, puntuar_dimensiones
 from .scraper import sincronizar_app_playstore
+from .youtube_api import (
+    YouTubeAPIError,
+    YouTubeCommentsDisabledError,
+    YouTubeConfigError,
+    YouTubeQuotaExceededError,
+    YouTubeVideoNotFoundError,
+    buscar_videos_youtube_api,
+)
 from .youtube_scraper import sincronizar_app_youtube
 from .serializers import (
     EntidadSerializer,
@@ -321,15 +329,82 @@ class SyncYouTubeView(APIView):
                 'status': 'success',
                 'message': f"Se analizaron exitosamente {resultado['nuevos_comentarios']} comentarios de YouTube para '{resultado['entidad'].nombre}'.",
                 'entidad': EntidadSerializer(resultado['entidad']).data,
+                'fuente_extraccion': resultado.get('fuente_extraccion', ''),
+                'descartados_idioma': resultado.get('descartados_idioma', 0),
                 'nuevos_comentarios': resultado['nuevos_comentarios'],
                 'total_procesadas': resultado['total_procesadas'],
                 'calificacion_promedio': resultado['calificacion_promedio'],
                 'semaforo': resultado['semaforo'],
             }, status=status.HTTP_200_OK)
+        except (YouTubeCommentsDisabledError, YouTubeVideoNotFoundError) as e:
+            return Response({
+                'status': 'error',
+                'message': str(e)
+            }, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        except YouTubeQuotaExceededError as e:
+            return Response({
+                'status': 'error',
+                'message': str(e)
+            }, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        except YouTubeAPIError as e:
+            return Response({
+                'status': 'error',
+                'message': str(e)
+            }, status=status.HTTP_502_BAD_GATEWAY)
         except Exception as e:
             return Response({
                 'status': 'error',
                 'message': f"Error al analizar video de YouTube: {str(e)}"
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class SearchYouTubeView(APIView):
+    """
+    GET /api/v1/reputation/search/youtube/?q=<query>&lang=es&n=5
+    Busca videos públicos de YouTube en español y valida que tengan comentarios habilitados.
+    """
+    def get(self, request):
+        query = request.query_params.get('q', '').strip()
+        if not query:
+            return Response({
+                'status': 'error',
+                'message': 'El parámetro de búsqueda "q" es requerido.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        lang = request.query_params.get('lang', 'es').strip() or 'es'
+        try:
+            n_hits = max(1, min(int(request.query_params.get('n', 5)), 10))
+        except ValueError:
+            n_hits = 5
+
+        try:
+            videos = buscar_videos_youtube_api(query=query, max_results=n_hits, lang=lang)
+            return Response({
+                'status': 'success',
+                'query': query,
+                'lang': lang,
+                'count': len(videos),
+                'results': videos,
+            }, status=status.HTTP_200_OK)
+        except YouTubeConfigError as e:
+            return Response({
+                'status': 'error',
+                'message': str(e),
+            }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except YouTubeQuotaExceededError as e:
+            return Response({
+                'status': 'error',
+                'message': str(e),
+            }, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        except YouTubeAPIError as e:
+            return Response({
+                'status': 'error',
+                'message': str(e),
+            }, status=status.HTTP_502_BAD_GATEWAY)
+        except Exception as e:
+            return Response({
+                'status': 'error',
+                'message': f'Error al buscar en YouTube: {str(e)}'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 

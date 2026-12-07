@@ -14,6 +14,7 @@ from backend.apps.reviewiq.views import (
     SyncPlayStoreView,
     SyncYouTubeView,
     SearchPlayStoreView,
+    SearchYouTubeView,
     LoginView,
     RegisterView,
 )
@@ -45,6 +46,7 @@ urlpatterns = [
     path('reputation/sync/playstore/', SyncPlayStoreView.as_view(), name='reputation-sync-playstore'),
     path('reputation/sync/youtube/', SyncYouTubeView.as_view(), name='reputation-sync-youtube'),
     path('reputation/search/playstore/', SearchPlayStoreView.as_view(), name='reputation-search-playstore'),
+    path('reputation/search/youtube/', SearchYouTubeView.as_view(), name='reputation-search-youtube'),
 
     # Rutas de Autenticación (Admin y Usuarios)
     path('reputation/auth/login/', LoginView.as_view(), name='reputation-auth-login'),

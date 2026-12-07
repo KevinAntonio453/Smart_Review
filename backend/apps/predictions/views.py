@@ -15,6 +15,7 @@ from backend.api.serializers import (
     checked_output,
 )
 from backend.api.service import model_service
+from backend.apps.predictions.services import predecir_por_lote
 
 
 class PredictView(APIView):
@@ -47,18 +48,5 @@ class BatchPredictView(APIView):
     def post(self, request):
         entry = BatchReviewRequestSerializer(data=request.data)
         entry.is_valid(raise_exception=True)
-        texts = entry.validated_data['texts']
-        with model_service.inference() as predictor:
-            started = time.perf_counter()
-            raw_predictions = predictor.predict(texts)
-            elapsed_ms = (time.perf_counter() - started) * 1000
-            for item in raw_predictions:
-                if item['model_id'] != predictor.manifest['model_id']:
-                    raise RuntimeError('La predicción no corresponde al modelo activo.')
-        predictions = [{**item, 'label': item['stars'] - 1, 'inference_ms': elapsed_ms / len(texts)} for item in raw_predictions]
-        output = {
-            'predictions': predictions,
-            'count': len(predictions),
-            'total_inference_ms': elapsed_ms,
-        }
+        output = predecir_por_lote(entry.validated_data['texts'], service=model_service)
         return Response(checked_output(BatchPredictionSerializer, output))

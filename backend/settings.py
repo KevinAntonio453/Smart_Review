@@ -14,37 +14,29 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-env_file = BASE_DIR / 'backend' / '.env'
-if env_file.is_file():
-    for line in env_file.read_text(encoding='utf-8-sig').splitlines():
-        line = line.strip()
-        if not line or line.startswith('#'):
-            continue
-        key, separator, value = line.partition('=')
-        if separator and key.strip():
-            value = value.strip()
-            if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
-                value = value[1:-1]
-            os.environ.setdefault(key.strip(), value)
+load_dotenv(BASE_DIR / '.env')
+load_dotenv(BASE_DIR / 'backend' / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '').strip()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
 
 if not SECRET_KEY:
     if DEBUG:
-        # Clave publica solo para el esqueleto de desarrollo local.
-        SECRET_KEY = 'django-insecure-reviewiq-local-development-only'
+        # Clave efimera solo si falta DJANGO_SECRET_KEY en .env durante desarrollo local.
+        SECRET_KEY = get_random_secret_key()
     else:
         raise ImproperlyConfigured('DJANGO_SECRET_KEY es obligatoria con DEBUG=False.')
 
@@ -71,6 +63,7 @@ INSTALLED_APPS = [
     'backend.apps.predictions',
     'backend.apps.analytics',
     'backend.apps.reviewiq',
+    'backend.apps.agent',
 ]
 
 MIDDLEWARE = [
@@ -181,6 +174,17 @@ REVIEWIQ_TRACE_MAX_ITEMS = 200
 REVIEWIQ_TRACE_MAX_CHARACTERS = 12000
 REVIEWIQ_QUEUE_TIMEOUT_SECONDS = 2.0
 DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
+
+# Configuracion del Agente de IA y YouTube Data API v3 (Fase 2)
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash').strip() or 'gemini-2.5-flash'
+GEMINI_FAST_MODEL = os.environ.get('GEMINI_FAST_MODEL', GEMINI_MODEL).strip() or GEMINI_MODEL
+_raw_effort = os.environ.get('GEMINI_EFFORT', 'medium').strip().lower()
+GEMINI_EFFORT = _raw_effort if _raw_effort in ('low', 'medium', 'high') else 'medium'
+YOUTUBE_API_KEY = os.environ.get('YOUTUBE_API_KEY', '').strip()
+REVIEWIQ_AGENT_MAX_VIDEOS = int(os.environ.get('REVIEWIQ_AGENT_MAX_VIDEOS', '3'))
+REVIEWIQ_AGENT_MAX_COMMENTS = int(os.environ.get('REVIEWIQ_AGENT_MAX_COMMENTS', '25'))
+REVIEWIQ_AGENT_MAX_STEPS = int(os.environ.get('REVIEWIQ_AGENT_MAX_STEPS', '6'))
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [],

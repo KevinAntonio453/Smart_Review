@@ -13,7 +13,6 @@ import type {
 } from '../types/reviewHome'
 import { SemaforoBars } from '../components/reviewComponents/SemaforoBars'
 import { SyncPlayStoreModal } from '../components/reviewComponents/SyncPlayStoreModal'
-import { SyncYouTubeModal } from '../components/reviewComponents/SyncYouTubeModal'
 import { ReviewFormModal } from '../components/reviewComponents/ReviewFormModal'
 import { AuthModal } from '../components/reviewComponents/AuthModal'
 
@@ -47,7 +46,6 @@ export function ReputationPage({ user, onAuthSuccess }: ReputationPageProps) {
 
   // Modales
   const [modalSyncOpen, setModalSyncOpen] = useState(false)
-  const [modalYouTubeOpen, setModalYouTubeOpen] = useState(false)
   const [modalReviewOpen, setModalReviewOpen] = useState(false)
   const [modalAuthOpen, setModalAuthOpen] = useState(false)
 
@@ -199,46 +197,25 @@ export function ReputationPage({ user, onAuthSuccess }: ReputationPageProps) {
 
           {/* Botón Administrador para Ingesta */}
           {user?.role === 'admin' && (
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setModalSyncOpen(true)}
-                style={{
-                  padding: '9px 16px',
-                  borderRadius: '6px',
-                  background: 'var(--accent)',
-                  color: '#ffffff',
-                  border: 'none',
-                  fontWeight: 600,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <span>📱</span> Play Store
-              </button>
-              <button
-                type="button"
-                onClick={() => setModalYouTubeOpen(true)}
-                style={{
-                  padding: '9px 16px',
-                  borderRadius: '6px',
-                  background: '#dc2626',
-                  color: '#ffffff',
-                  border: 'none',
-                  fontWeight: 600,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <span>▶</span> Analizar YouTube
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setModalSyncOpen(true)}
+              style={{
+                padding: '9px 16px',
+                borderRadius: '6px',
+                background: 'var(--accent)',
+                color: '#ffffff',
+                border: 'none',
+                fontWeight: 600,
+                fontSize: '13px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <span>+ Importar Apps de Play Store</span>
+            </button>
           )}
         </div>
 
@@ -426,27 +403,7 @@ export function ReputationPage({ user, onAuthSuccess }: ReputationPageProps) {
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    {user?.role === 'admin' && (
-                      <button
-                        type="button"
-                        onClick={() => setModalYouTubeOpen(true)}
-                        style={{
-                          padding: '8px 12px',
-                          borderRadius: '6px',
-                          background: '#dc2626',
-                          color: '#ffffff',
-                          border: 'none',
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
-                      >
-                        <span>▶</span> Analizar YouTube
-                      </button>
-                    )}
+                    
                     <button
                       type="button"
                       onClick={handleAbrirReview}
@@ -513,8 +470,8 @@ export function ReputationPage({ user, onAuthSuccess }: ReputationPageProps) {
                     <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                       {[
                         { id: 'todas', label: 'Todas' },
-                        { id: 'play_store', label: '📱 Play Store' },
-                        { id: 'youtube', label: '▶ YouTube' },
+                        { id: 'play_store', label: 'Play Store' },
+                        { id: 'youtube', label: 'YouTube' },
                       ].map((f) => (
                         <button
                           key={f.id}
@@ -609,7 +566,7 @@ export function ReputationPage({ user, onAuthSuccess }: ReputationPageProps) {
                               </span>
                             ) : (
                               <span style={{ background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '2px 7px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                📱 Play Store
+                                Play Store
                               </span>
                             )}
 
@@ -661,19 +618,6 @@ export function ReputationPage({ user, onAuthSuccess }: ReputationPageProps) {
         isOpen={modalSyncOpen}
         onClose={() => setModalSyncOpen(false)}
         onSuccess={cargarEntidades}
-      />
-
-      <SyncYouTubeModal
-        isOpen={modalYouTubeOpen}
-        onClose={() => setModalYouTubeOpen(false)}
-        onSuccess={() => {
-          cargarEntidades()
-          if (entidadSeleccionada) {
-            seleccionarEntidad(entidadSeleccionada)
-          }
-        }}
-        entidadActual={entidadSeleccionada}
-        entidades={entidades}
       />
 
       {entidadSeleccionada && (

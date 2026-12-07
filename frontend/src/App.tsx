@@ -10,6 +10,7 @@ import { NlpLabPage } from './pages/NlpLabPage'
 import { PredictPage } from './pages/PredictPage'
 import { ReputationPage } from './pages/reviewPage'
 import { VersusPage } from './pages/vsPage'
+import { YouTubePage } from './pages/YouTubePage'
 import { AuthModal } from './components/reviewComponents/AuthModal'
 import type { UserSession } from './types/reviewHome'
 import './App.css'
@@ -24,6 +25,7 @@ interface NavItem {
 const navigation: NavItem[] = [
   { id: 'reputacion', name: 'Reputación & Semáforo', icon: 'chart' },
   { id: 'versus', name: 'Comparativa Versus', icon: 'analyze' },
+  { id: 'youtube', name: 'Análisis de YouTube', icon: 'analyze' },
   { id: 'prediccion', name: 'Predicción Clásica', icon: 'star', adminOnly: true },
   { id: 'laboratorio', name: 'Laboratorio NLP', icon: 'nlp', adminOnly: true },
   { id: 'modelos', name: 'Modelos y métricas', icon: 'chart', adminOnly: true },
@@ -302,6 +304,8 @@ function App() {
           )}
 
           {page === 'versus' && <VersusPage />}
+
+          {page === 'youtube' && <YouTubePage user={user} />}
 
           {page === 'prediccion' && (
             <PredictPage

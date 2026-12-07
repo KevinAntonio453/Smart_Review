@@ -1,0 +1,14 @@
+{
+  "model_id": "reviewiq-quick-92a97e9b7750362b",
+  "mode": "quick",
+  "path": "experimental_train_sample",
+  "train_rows": 20000,
+  "data_cache_verified": true,
+  "seed": 42,
+  "wall_sec": 53.37681699999666,
+  "cpu_sec": 52.859375,
+  "test_evaluation_repeated": false,
+  "sampled_process_peak_rss_mib": 380.19140625,
+  "artifact_sha256": "5380cece782e5000cc7ba935ebb766bee25b22d934cdc1ff43d5a58c77753972",
+  "model_state_sha256": "92a97e9b7750362b25b0750bfe308b6ed87f1b9a6e1c079abb03ea7adbfe4ed5"
+}

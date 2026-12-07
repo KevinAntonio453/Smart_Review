@@ -469,6 +469,8 @@ weasel==1.0.0
     #   spacy
 wheel==0.48.0
     # via pip-tools
+pytest==9.2.0
+    # via -r requirements-dev.in
 wrapt==2.5.1
     # via
     #   -c requirements.txt

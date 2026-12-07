@@ -34,7 +34,10 @@ staticfiles/
 /ml/data/processed/
 /ml/artifacts/*
 !/ml/artifacts/.gitkeep
+!/ml/artifacts/quick/
+!/ml/artifacts/quick/**
 *.joblib
+!/ml/artifacts/quick/pipeline.joblib
 *.pkl
 *.pickle
 /reports/quick/
@@ -43,3 +46,11 @@ staticfiles/
 .DS_Store
 Thumbs.db
 .idea/
+.vscode/
+
+# Respaldos locales y scripts temporales de diapositivas/informes
+*.zip
+*.bat
+build_*.py
+generate_slides_pptx.py
+probar_modelo.py

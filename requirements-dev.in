@@ -1,5 +1,6 @@
 -r requirements.in
 pip-tools>=7,<8
+pytest>=8.0
 nbclient>=0.10,<1
 nbformat>=5.9,<6
 ipykernel>=6,<8

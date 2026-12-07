@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "model_id": "reviewiq-quick-92a97e9b7750362b",
+  "mode": "quick",
+  "created_at_utc": "2026-10-24T22:15:16.043621+00:00",
+  "artifact_file": "pipeline.joblib",
+  "artifact_sha256": "5380cece782e5000cc7ba935ebb766bee25b22d934cdc1ff43d5a58c77753972",
+  "artifact_bytes": 1077223,
+  "model_state_sha256": "92a97e9b7750362b25b0750bfe308b6ed87f1b9a6e1c079abb03ea7adbfe4ed5",
+  "metric_file": "metrics.json",
+  "metric_path": "metrics.json",
+  "metric_sha256": "d2983fc1e9a556b8c6c390efef7cd4b306e362b909c8ea5bb6d890abdec862a2",
+  "metric_split": "validation",
+  "dataset_repository": "SetFit/amazon_reviews_multi_es",
+  "dataset_revision": "16015418b488c9186fce74b058877ea939ca934d",
+  "seed": 42,
+  "nlp_config": "config.json",
+  "config_canonical_sha256": "b62691fce40d6349a400260c658f5b8ea3afbce1237a4137677f463ed3074029",
+  "preprocessing": {
+    "batch_size": 128,
+    "emoji_policy": "marker",
+    "extra_stopwords": [],
+    "morphology": "lemmatization",
+    "number_policy": "marker",
+    "preserve_accents": true,
+    "protect_negations": true
+  },
+  "tfidf": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.98,
+    "max_features": 50000,
+    "sublinear_tf": true
+  },
+  "classifier": {
+    "name": "LogisticRegression",
+    "parameters": {
+      "C": 1.0,
+      "class_weight": null,
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 500,
+      "n_jobs": null,
+      "penalty": "deprecated",
+      "random_state": 42,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    }
+  },
+  "feature_count": 36737,
+  "label_index_to_stars": {
+    "0": 1,
+    "1": 2,
+    "2": 3,
+    "3": 4,
+    "4": 5
+  },
+  "runtime": {
+    "python_major_minor": "3.14",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "joblib": "1.6.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.16",
+    "es-core-news-sm": "3.8.0",
+    "emoji": "2.16.0"
+  },
+  "python_version": "3.14.7",
+  "sklearn_version": "1.9.1",
+  "nlp_source_sha256": {
+    "normalize.py": "0ff9f4cba3ffa28ce2e3c62a7475c5f47ff91a54114502dc5b75101682fe08d4",
+    "tokenize.py": "ad8d5b259c9f3abb50d60e29b2d4fa3cb4be0a774a9edd8bf7df6cb69a656010",
+    "stopwords.py": "29b918c6b838a145a3e3017e9f5a77127558cd46c4a1e32ab251573200f0309c",
+    "stem_lemma.py": "30c02b0c25a8fc817707352721a0a58a40d1faf8c8199cb438f7421ff4135679",
+    "transformer.py": "05a2dbde5412b9f2eae3449ec1a24a14633f0f8638920a0effe5e94d441da796",
+    "pipeline.py": "22f22186a26d42e33110e5c01ebb53aecb6a71072f821801b23d9fe17a3f3bde"
+  },
+  "roundtrip_verified": true,
+  "provenance": {
+    "path": "experimental_train_sample",
+    "train_rows": 20000,
+    "data_cache_verified": true,
+    "seed": 42,
+    "wall_sec": 53.37681699999666,
+    "cpu_sec": 52.859375,
+    "test_evaluation_repeated": false
+  },
+  "historical_test": {
+    "reused": false,
+    "evaluated_artifact_sha256": null,
+    "model_state_matches_evaluated": false
+  }
+}
