@@ -8,10 +8,13 @@ Equivalente en ReviewIQ de `05-plan-and-execute/planificador_pasos.py`:
 
 from __future__ import annotations
 
+from typing import Any
+
 from django.conf import settings
 
 from backend.apps.agent.core import (
     ClienteLLM,
+    LLMError,
     RegistroHerramientas,
     crear_registro_herramientas,
 )
@@ -19,6 +22,7 @@ from backend.apps.agent.plan_and_execute.estado_plan import (
     AnalisisSolicitud,
     DecisionReplan,
     EstadoPlan,
+    FiltroComentariosRelevantes,
     PlanPropuesto,
 )
 
@@ -50,6 +54,17 @@ Decide una sola acción:
 - `terminar`: si ya existen datos suficientes para responder al usuario.
 
 Justifica tu decisión en una frase clara y sin emojis."""
+
+PROMPT_FILTRO_COMENTARIOS = """Eres el filtro de calidad de comentarios de ReviewIQ.
+Recibirás el nombre de un producto y una lista numerada de comentarios de YouTube en español.
+
+Tu tarea es devolver ÚNICAMENTE los índices (base 0) de los comentarios que aportan una opinión o experiencia real sobre el producto (calidad, fallas, ventajas, rendimiento, precio o comparación práctica).
+
+EXCLUYE estrictamente:
+- Elogios o agradecimientos al video, a la review, a la edición o al creador (ej. "muy buena review", "completo análisis", "buen video").
+- Preguntas al youtuber sin opinión propia sobre el producto (ej. "¿cuántas horas llevas?", "¿dónde lo compro?").
+- Personas que aún NO han recibido o probado el producto (ej. "esperando la mía", "mañana llega", "pensando en comprarlo").
+- Saludos, chistes o conversación sobre otros temas del video."""
 
 
 class Planificador:
@@ -108,3 +123,45 @@ class Planificador:
             modelo=self.cliente.modelo_rapido,
             esfuerzo='low',
         )
+
+    def filtrar_comentarios_llm(
+        self,
+        producto: str,
+        comentarios: list[dict[str, Any]],
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Filtra semánticamente en 1 llamada LLM solo comentarios con opinión real del producto."""
+        if not comentarios:
+            return [], 0
+
+        listado = '\n'.join(
+            f"[{idx}] {(c.get('text') or '').strip()[:280]}"
+            for idx, c in enumerate(comentarios)
+        )
+        mensaje = f'Producto evaluado: {producto}\n\nComentarios:\n{listado}'
+
+        try:
+            filtro = self.cliente.estructurado(
+                FiltroComentariosRelevantes,
+                mensaje,
+                sistema=PROMPT_FILTRO_COMENTARIOS,
+                modelo=self.cliente.modelo_rapido,
+                esfuerzo='low',
+                temperatura=0.0,
+            )
+        except LLMError:
+            # Respaldo seguro ante error transitorio del filtro: conservar los comentarios recibidos.
+            return list(comentarios), 0
+
+        validos_idx = {i for i in filtro.indices_validos if 0 <= i < len(comentarios)}
+        validos = [
+            {**c, 'relevancia': 1.0}
+            for idx, c in enumerate(comentarios)
+            if idx in validos_idx
+        ]
+        descartados = len(comentarios) - len(validos)
+
+        if not validos:
+            # Si el filtro excluyó todo, conservar respaldo con peso reducido para no devolver vacío.
+            return [{**c, 'relevancia': 0.5} for c in comentarios], 0
+
+        return validos, descartados

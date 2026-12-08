@@ -7,6 +7,7 @@ Equivalente en ReviewIQ de `08-paralelizacion/agregador.py`:
 
 from __future__ import annotations
 
+import statistics
 from typing import Any
 
 
@@ -16,12 +17,15 @@ def agregar_metricas_producto(
     comentarios: list[dict[str, Any]],
     predicciones: list[dict[str, Any]],
     descartados_idioma: int = 0,
+    descartados_ruido: dict[str, int] | None = None,
     model_id: str = '',
 ) -> dict[str, Any]:
-    """Calcula estadísticas exactas en Python puro a partir de las estrellas predichas."""
+    """Calcula estadísticas ponderadas y robustas en Python puro."""
     distribucion = {'1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
     total = len(predicciones)
-    suma_estrellas = 0
+    suma_ponderada = 0.0
+    suma_pesos = 0.0
+    estrellas_lista: list[int] = []
 
     clasificados: list[dict[str, Any]] = []
     positivos: list[tuple[float, str]] = []
@@ -31,9 +35,20 @@ def agregar_metricas_producto(
         stars = int(pred['stars'])
         probs = pred.get('probabilities') or {}
         confianza = float(probs.get(str(stars), 0.0))
+        relevancia = float(comentario.get('relevancia', 1.0))
+
+        # Valor esperado continuo cuando están las 5 probabilidades; respaldo a estrella entera en mocks parciales.
+        if len(probs) == 5 and 0.98 <= sum(float(v) for v in probs.values()) <= 1.02:
+            score_esperado = sum(int(k) * float(v) for k, v in probs.items())
+        else:
+            score_esperado = float(stars)
+
+        peso = round(relevancia * max(confianza, 0.2), 4)
 
         distribucion[str(stars)] = distribucion.get(str(stars), 0) + 1
-        suma_estrellas += stars
+        suma_ponderada += score_esperado * peso
+        suma_pesos += peso
+        estrellas_lista.append(stars)
 
         texto = comentario.get('text', '')
         clasificados.append({
@@ -42,6 +57,8 @@ def agregar_metricas_producto(
             'likes': int(comentario.get('likes') or 0),
             'stars': stars,
             'confianza': round(confianza, 3),
+            'relevancia': round(relevancia, 2),
+            'peso': round(peso, 2),
         })
 
         if stars >= 4:
@@ -49,7 +66,8 @@ def agregar_metricas_producto(
         elif stars <= 2:
             criticos.append((confianza, texto))
 
-    promedio = round(suma_estrellas / total, 2) if total > 0 else 0.0
+    promedio = round(suma_ponderada / suma_pesos, 2) if suma_pesos > 0 else 0.0
+    mediana = round(float(statistics.median(estrellas_lista)), 2) if estrellas_lista else 0.0
     positivas_n = distribucion['4'] + distribucion['5']
     neutras_n = distribucion['3']
     criticas_n = distribucion['1'] + distribucion['2']
@@ -57,12 +75,19 @@ def agregar_metricas_producto(
     positivos.sort(key=lambda item: item[0], reverse=True)
     criticos.sort(key=lambda item: item[0], reverse=True)
 
+    ruido = {
+        'sobre_video': int((descartados_ruido or {}).get('sobre_video', 0)),
+        'spam_corto': int((descartados_ruido or {}).get('spam_corto', 0)),
+    }
+
     return {
         'producto': producto,
         'model_id': model_id,
         'total_comentarios': total,
         'descartados_idioma': descartados_idioma,
+        'descartados_ruido': ruido,
         'promedio_estrellas': promedio,
+        'mediana_estrellas': mediana,
         'distribucion_estrellas': distribucion,
         'positivas_pct': round((positivas_n / total) * 100, 1) if total > 0 else 0.0,
         'neutras_pct': round((neutras_n / total) * 100, 1) if total > 0 else 0.0,

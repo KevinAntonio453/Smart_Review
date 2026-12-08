@@ -33,6 +33,10 @@ class PredictorUnavailableError(RuntimeError):
 # 2) Valida tipos, obligatorios (...) y topes (ge/le, min_length/max_length)
 #    antes de ejecutar cualquier función real del sistema.
 # ---------------------------------------------------------------------- #
+MAX_VIDEOS_CONFIG = max(1, int(getattr(settings, 'REVIEWIQ_AGENT_MAX_VIDEOS', 3)))
+MAX_COMENTARIOS_CONFIG = max(5, int(getattr(settings, 'REVIEWIQ_AGENT_MAX_COMMENTS', 25)))
+
+
 class BuscarVideosInput(BaseModel):
     """Argumentos validados para buscar videos en español en YouTube."""
 
@@ -43,10 +47,10 @@ class BuscarVideosInput(BaseModel):
         description='Nombre del producto, marca o tema a buscar en YouTube en español.',
     )
     max_videos: int = Field(
-        default=2,
+        default=min(2, MAX_VIDEOS_CONFIG),
         ge=1,
-        le=3,
-        description='Cantidad máxima de videos a devolver (entre 1 y 3).',
+        le=MAX_VIDEOS_CONFIG,
+        description=f'Cantidad máxima de videos a devolver (entre 1 y {MAX_VIDEOS_CONFIG}).',
     )
 
 
@@ -60,10 +64,10 @@ class ExtraerComentariosInput(BaseModel):
         description='ID de 11 caracteres o URL completa del video de YouTube.',
     )
     max_comentarios: int = Field(
-        default=25,
+        default=MAX_COMENTARIOS_CONFIG,
         ge=5,
-        le=50,
-        description='Cantidad máxima de comentarios en español a extraer (entre 5 y 50).',
+        le=MAX_COMENTARIOS_CONFIG,
+        description=f'Cantidad máxima de comentarios en español a extraer (entre 5 y {MAX_COMENTARIOS_CONFIG}).',
     )
 
 

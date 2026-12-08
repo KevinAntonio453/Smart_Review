@@ -31,6 +31,7 @@ from backend.apps.agent.paralelizacion.agregador import (
 )
 from backend.apps.agent.plan_and_execute.estado_plan import EstadoPlan
 from backend.apps.agent.plan_and_execute.planificador import Planificador
+from backend.apps.reviewiq.youtube_api import filtrar_comentarios_relevantes
 
 
 class HerramientaFalloError(RuntimeError):
@@ -105,8 +106,8 @@ class Ejecutor:
     ) -> tuple[dict[str, Any], float]:
         """Ejecuta búsqueda, extracción con replanificación y clasificación ML para un producto."""
         inicio = time.perf_counter()
-        max_videos_busqueda = min(3, int(getattr(settings, 'REVIEWIQ_AGENT_MAX_VIDEOS', 3)))
-        max_comentarios = int(getattr(settings, 'REVIEWIQ_AGENT_MAX_COMMENTS', 25))
+        max_videos_busqueda = max(1, int(getattr(settings, 'REVIEWIQ_AGENT_MAX_VIDEOS', 3)))
+        max_comentarios = max(5, int(getattr(settings, 'REVIEWIQ_AGENT_MAX_COMMENTS', 25)))
 
         busqueda = self._invocar(
             'buscar_videos_youtube',
@@ -166,7 +167,28 @@ class Ejecutor:
                 f"Los videos encontrados para '{producto}' tenían comentarios cerrados o sin texto en español.",
             )
 
-        lote_textos = [c['text'] for c in comentarios_totales[:100]]
+        comentarios_filtrados, descartados_ruido = filtrar_comentarios_relevantes(
+            comentarios_totales,
+            producto=producto,
+        )
+        descartados_llm = 0
+        if self.planificador is not None and comentarios_filtrados:
+            comentarios_filtrados, descartados_llm = self.planificador.filtrar_comentarios_llm(
+                producto,
+                comentarios_filtrados,
+            )
+            descartados_ruido['sobre_video'] += descartados_llm
+
+        if descartados_ruido['sobre_video'] or descartados_ruido['spam_corto']:
+            self.traza.nota(
+                f'Filtro de relevancia ({producto}):',
+                f"conservados={len(comentarios_filtrados)}, "
+                f"sobre_video_o_sin_opinion={descartados_ruido['sobre_video']} "
+                f"(llm={descartados_llm}), spam_corto={descartados_ruido['spam_corto']}",
+                datos={**descartados_ruido, 'llm': descartados_llm},
+            )
+
+        lote_textos = [c['text'] for c in comentarios_filtrados[:100]]
         clasificacion = self._invocar(
             'clasificar_comentarios_reviewiq',
             {'textos': lote_textos},
@@ -175,9 +197,10 @@ class Ejecutor:
         metricas = agregar_metricas_producto(
             producto=producto,
             videos_usados=videos_usados,
-            comentarios=comentarios_totales[:len(predicciones)],
+            comentarios=comentarios_filtrados[:len(predicciones)],
             predicciones=predicciones,
             descartados_idioma=descartados_idioma,
+            descartados_ruido=descartados_ruido,
             model_id=clasificacion.get('model_id', ''),
         )
         duracion_ms = round((time.perf_counter() - inicio) * 1000, 2)

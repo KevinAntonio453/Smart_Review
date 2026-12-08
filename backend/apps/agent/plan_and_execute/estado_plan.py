@@ -65,6 +65,19 @@ class DecisionReplan(BaseModel):
     )
 
 
+class FiltroComentariosRelevantes(BaseModel):
+    """Índices de comentarios que expresan experiencia u opinión real sobre el producto."""
+
+    indices_validos: list[int] = Field(
+        default_factory=list,
+        description=(
+            'Índices (base 0) de comentarios donde el autor comparte experiencia de uso, '
+            'opinión, ventajas o fallas del producto. Excluir elogios al video/review/creador, '
+            'preguntas puras sin valoración y usuarios que aún esperan recibir el producto.'
+        ),
+    )
+
+
 @dataclass
 class PasoPlan:
     """Un paso del plan; `resultado` permanece en None hasta ejecutarse."""

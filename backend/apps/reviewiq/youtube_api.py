@@ -106,6 +106,147 @@ def filtrar_comentarios_espanol(comentarios: list[dict[str, Any]]) -> tuple[list
     return validos, descartados
 
 
+TERMINOS_VIDEO_META = (
+    'buen video',
+    'excelente video',
+    'gran video',
+    'gracias por el video',
+    'saludos desde',
+    'saludos a todos',
+    'primer comentario',
+    'me suscribo',
+    'nuevo suscriptor',
+    'like si',
+    'qué canción',
+    'que cancion',
+    'qué música',
+    'que musica',
+    'mirando el video',
+    'viendo el video',
+    'esperando mi',
+    'esperando la mia',
+    'esperando la mía',
+    'buen canal',
+    'buena edición',
+    'buena edicion',
+    'quien más',
+    'quien mas',
+)
+
+TERMINOS_OPINION_PRODUCTO = (
+    'calidad',
+    'precio',
+    'vale la pena',
+    'funciona',
+    'problema',
+    'problemas',
+    'falla',
+    'fallo',
+    'fallos',
+    'recomiendo',
+    'recomendable',
+    'excelente',
+    'bueno',
+    'buena',
+    'malo',
+    'mala',
+    'pésimo',
+    'pesimo',
+    'horrible',
+    'perfecto',
+    'perfecta',
+    'increíble',
+    'increible',
+    'lento',
+    'rápido',
+    'rapido',
+    'rápida',
+    'rapida',
+    'ruido',
+    'ruidosa',
+    'silenciosa',
+    'material',
+    'materiales',
+    'batería',
+    'bateria',
+    'pantalla',
+    'soporte',
+    'garantía',
+    'garantia',
+    'impresora',
+    'imprime',
+    'impresión',
+    'impresion',
+    'boquilla',
+    'nozzle',
+    'cama',
+    'capa',
+    'precisión',
+    'precision',
+    'experiencia',
+    'comprar',
+    'compré',
+    'compre',
+    'dinero',
+    'caro',
+    'cara',
+    'barato',
+    'barata',
+    'defectuoso',
+    'durabilidad',
+    'mejor',
+    'peor',
+    'producto',
+)
+
+
+def filtrar_comentarios_relevantes(
+    comentarios: list[dict[str, Any]],
+    producto: str = '',
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Filtra comentarios por puntaje de relevancia (producto vs. ruido de video).
+
+    Regla:
+    - Si tiene términos de meta-video y ninguno de producto/opinión, se descarta como `sobre_video`.
+    - Si es demasiado corto sin señales de opinión, se descarta como `spam_corto`.
+    - Comentarios que mencionan el video Y además opinan del producto sobreviven.
+    - Asigna `relevancia` (`1.0` con señales de producto, `0.6` neutro).
+    """
+    tokens_producto = [
+        tok.strip().lower()
+        for tok in producto.split()
+        if len(tok.strip()) >= 3
+    ]
+    validos: list[dict[str, Any]] = []
+    desglose = {'sobre_video': 0, 'spam_corto': 0}
+
+    for item in comentarios:
+        texto = (item.get('text') or '').strip()
+        lower = texto.lower()
+
+        puntos_producto = sum(1 for term in TERMINOS_OPINION_PRODUCTO if term in lower)
+        puntos_producto += sum(1 for tok in tokens_producto if tok in lower)
+        puntos_video = sum(1 for term in TERMINOS_VIDEO_META if term in lower)
+
+        if len(texto) < 12 or (len(texto.split()) < 3 and puntos_producto == 0):
+            desglose['spam_corto'] += 1
+            continue
+
+        if puntos_video > 0 and puntos_producto == 0:
+            desglose['sobre_video'] += 1
+            continue
+
+        relevancia = 1.0 if puntos_producto > 0 else 0.6
+        validos.append({**item, 'relevancia': relevancia})
+
+    # Respaldo: si todos fueron descartados, conservar los originales con peso bajo para no devolver vacío.
+    if not validos and comentarios:
+        validos = [{**item, 'relevancia': 0.5} for item in comentarios]
+        desglose = {'sobre_video': 0, 'spam_corto': 0}
+
+    return validos, desglose
+
+
 def _raise_for_youtube_error(response: requests.Response, context: str) -> None:
     """Traduce errores HTTP de YouTube Data API v3 en excepciones tipadas."""
     try:
