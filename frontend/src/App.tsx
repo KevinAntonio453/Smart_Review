@@ -25,7 +25,7 @@ interface NavItem {
 const navigation: NavItem[] = [
   { id: 'reputacion', name: 'Reputación & Semáforo', icon: 'chart' },
   { id: 'versus', name: 'Comparativa Versus', icon: 'analyze' },
-  { id: 'youtube', name: 'Análisis de YouTube', icon: 'analyze' },
+  { id: 'youtube', name: 'Agente IA YouTube', icon: 'analyze' },
   { id: 'prediccion', name: 'Predicción Clásica', icon: 'star', adminOnly: true },
   { id: 'laboratorio', name: 'Laboratorio NLP', icon: 'nlp', adminOnly: true },
   { id: 'modelos', name: 'Modelos y métricas', icon: 'chart', adminOnly: true },
