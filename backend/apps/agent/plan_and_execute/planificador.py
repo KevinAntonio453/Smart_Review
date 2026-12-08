@@ -63,8 +63,10 @@ Tu tarea es devolver ÚNICAMENTE los índices (base 0) de los comentarios que ap
 EXCLUYE estrictamente:
 - Elogios o agradecimientos al video, a la review, a la edición o al creador (ej. "muy buena review", "completo análisis", "buen video").
 - Preguntas al youtuber sin opinión propia sobre el producto (ej. "¿cuántas horas llevas?", "¿dónde lo compro?").
-- Personas que aún NO han recibido o probado el producto (ej. "esperando la mía", "mañana llega", "pensando en comprarlo").
-- Saludos, chistes o conversación sobre otros temas del video."""
+- Personas que aún NO han probado el producto ni dan valoración todavía (ej. "esperando la mía", "mañana llega", "pensando en comprarlo", "acabo de comprarla, a ver qué tal").
+- Saludos, chistes o conversación sobre otros temas del video.
+
+Acepta únicamente comentarios donde ya exista una valoración o experiencia concreta (positiva, neutra o crítica) tras usar o evaluar el producto."""
 
 
 class Planificador:

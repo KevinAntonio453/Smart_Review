@@ -1642,3 +1642,115 @@
     font-size: 21px;
   }
 }
+
+/* ==========================================================================
+   Agente IA YouTube (.yt-*) - Animaciones y microinteracciones
+   ========================================================================== */
+@keyframes ytFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ytShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes ytPulseDot {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+.yt-orb-stage {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yt-orb-stage--active {
+  transform: scale(1.03);
+}
+
+.yt-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  display: inline-block;
+  animation: ytPulseDot 1.3s ease-in-out infinite;
+}
+
+.yt-card-enter {
+  animation: ytFadeSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.yt-skeleton {
+  background: linear-gradient(90deg, #eceee7 25%, #f6f7f2 50%, #eceee7 75%);
+  background-size: 200% 100%;
+  animation: ytShimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+.yt-bar-fill {
+  transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yt-chip {
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.yt-chip:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+.yt-video-link {
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.yt-video-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent) !important;
+  box-shadow: 0 4px 12px rgba(28, 85, 71, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yt-card-enter,
+  .yt-pulse-dot,
+  .yt-skeleton {
+    animation: none !important;
+  }
+  .yt-orb-stage,
+  .yt-bar-fill,
+  .yt-chip,
+  .yt-video-link {
+    transition: none !important;
+  }
+}

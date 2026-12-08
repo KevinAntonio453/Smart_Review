@@ -146,10 +146,11 @@ def main() -> None:
     parser.add_argument("--rebuild", action="store_true", help="Reajustar parámetros congelados aunque exista un paquete.")
     parser.add_argument("--morphology", choices=["stemming", "lemmatization"], help="Experimento quick.")
     parser.add_argument("--ngram-max", choices=[1, 2], type=int, help="Experimento quick.")
+    parser.add_argument("--train-rows", type=int, default=None, help="Filas de train en modo quick (ej. 197572 para usar todo train).")
     args = parser.parse_args()
     from ml.training.reproduce import reproduce
 
-    result = reproduce(mode=args.mode, seed=args.seed, output_dir=args.output_dir, rebuild=args.rebuild, morphology=args.morphology, ngram_max=args.ngram_max)
+    result = reproduce(mode=args.mode, seed=args.seed, output_dir=args.output_dir, rebuild=args.rebuild, morphology=args.morphology, ngram_max=args.ngram_max, train_rows=args.train_rows)
     print(json.dumps({"model_id": result["model_id"], "mode": result["mode"], "feature_count": result["feature_count"], "test_evaluation_repeated": False}, indent=2))
 
 

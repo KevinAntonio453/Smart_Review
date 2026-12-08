@@ -54,3 +54,4 @@ Thumbs.db
 build_*.py
 generate_slides_pptx.py
 probar_modelo.py
+.venv311

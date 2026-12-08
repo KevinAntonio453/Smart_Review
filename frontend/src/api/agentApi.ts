@@ -36,6 +36,8 @@ export interface AgentClassifiedComment {
   likes: number
   stars: number
   confianza: number
+  relevancia?: number
+  peso?: number
 }
 
 export interface AgentProductMetrics {
@@ -43,7 +45,12 @@ export interface AgentProductMetrics {
   model_id: string
   total_comentarios: number
   descartados_idioma: number
+  descartados_ruido?: {
+    sobre_video: number
+    spam_corto: number
+  }
   promedio_estrellas: number
+  mediana_estrellas?: number
   distribucion_estrellas: Record<string, number>
   positivas_pct: number
   neutras_pct: number

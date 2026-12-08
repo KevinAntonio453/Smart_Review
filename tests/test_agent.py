@@ -26,9 +26,13 @@ from backend.apps.agent.orchestrator import AgenteReviewIQ
 from backend.apps.agent.plan_and_execute.estado_plan import (
     AnalisisSolicitud,
     DecisionReplan,
+    FiltroComentariosRelevantes,
     PlanPropuesto,
 )
-from backend.apps.reviewiq.youtube_api import YouTubeCommentsDisabledError
+from backend.apps.reviewiq.youtube_api import (
+    YouTubeCommentsDisabledError,
+    filtrar_comentarios_relevantes,
+)
 
 
 class FakeClienteLLM:
@@ -72,6 +76,8 @@ class FakeClienteLLM:
             return PlanPropuesto(pasos=self._plan)
         if esquema is DecisionReplan:
             return self._replan
+        if esquema is FiltroComentariosRelevantes:
+            return FiltroComentariosRelevantes(indices_validos=list(range(100)))
         raise ValueError(f'Esquema no soportado en FakeClienteLLM: {esquema}')
 
     def completar(self, mensaje: str, **kwargs: Any) -> RespuestaLLM:
@@ -207,7 +213,8 @@ class AgentCoreTests(TestCase):
         self.assertEqual(m['producto'], 'Bambu Lab A1')
         self.assertEqual(m['total_comentarios'], 2)
         self.assertEqual(m['descartados_idioma'], 3)
-        self.assertEqual(m['promedio_estrellas'], 4.0)
+        self.assertEqual(m['promedio_estrellas'], 4.12)
+        self.assertEqual(m['mediana_estrellas'], 4.0)
         self.assertEqual(m['distribucion_estrellas']['5'], 1)
         self.assertEqual(m['distribucion_estrellas']['3'], 1)
         self.assertEqual(m['videos_usados'][0]['video_id'], 'vid_valido1')
@@ -300,6 +307,19 @@ class AgentCoreTests(TestCase):
         res = AgenteReviewIQ(cliente=FakeClienteLLM()).resolver('Analiza Bambu Lab A1')
         self.assertEqual(res['status'], 'prediction_service_error')
         self.assertEqual(res['metricas_productos'], [])
+
+    def test_filtro_relevancia_por_puntaje(self):
+        comentarios = [
+            {'id': '1', 'text': 'Buen video, saludos desde Colombia'},
+            {'id': '2', 'text': 'El video muestra que la impresora es excelente'},
+            {'id': '3', 'text': 'ok'},
+            {'id': '4', 'text': 'Me llegó ayer por la tarde en su caja'},
+        ]
+        validos, desglose = filtrar_comentarios_relevantes(comentarios, producto='Bambu Lab A1')
+        self.assertEqual([c['id'] for c in validos], ['2', '4'])
+        self.assertEqual(validos[0]['relevancia'], 1.0)
+        self.assertEqual(validos[1]['relevancia'], 0.6)
+        self.assertEqual(desglose, {'sobre_video': 1, 'spam_corto': 1})
 
 
 class AgentEndpointTests(TestCase):

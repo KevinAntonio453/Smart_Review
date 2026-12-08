@@ -102,11 +102,11 @@ def export_package(pipeline, metrics: dict, reference: dict, *, output_dir: Path
     return manifest
 
 
-def reproduce(*, mode: str, seed: int, output_dir: Path | None = None, rebuild: bool = False, morphology: str | None = None, ngram_max: int | None = None) -> dict:
+def reproduce(*, mode: str, seed: int, output_dir: Path | None = None, rebuild: bool = False, morphology: str | None = None, ngram_max: int | None = None, train_rows: int | None = None) -> dict:
     if mode not in {"quick", "full"} or seed != load_config().seed:
         raise ValueError("Modo o semilla incompatibles con la configuración.")
-    if mode == "full" and (morphology is not None or ngram_max is not None):
-        raise ValueError("Los cambios de NLP son experimentales: usa --mode quick.")
+    if mode == "full" and (morphology is not None or ngram_max is not None or train_rows is not None):
+        raise ValueError("Los cambios de NLP o tamaño de muestra son experimentales: usa --mode quick.")
     reference, selection, historical_metrics = historical_inputs()
     if mode == "full":
         if canonical_hash(read_json(ROOT / "config.json")) != canonical_hash(reference["config"]) or inference_sources() != reference["nlp_source_sha256"]:
@@ -130,9 +130,10 @@ def reproduce(*, mode: str, seed: int, output_dir: Path | None = None, rebuild: 
             data = ensure_data(reference, output_dir / "provenance", validation=mode == "quick")
             reviews = list(iter_reviews(PROCESSED_DIR / "train.jsonl"))
             if mode == "quick":
-                size = reference["config"]["models"]["screen_train_rows"]
-                indices, _ = next(StratifiedShuffleSplit(n_splits=1, train_size=size, random_state=seed).split(np.zeros(len(reviews)), [row.label for row in reviews]))
-                reviews = [reviews[index] for index in sorted(indices)]
+                size = reference["config"]["models"]["screen_train_rows"] if train_rows is None else max(100, min(int(train_rows), len(reviews)))
+                if size < len(reviews):
+                    indices, _ = next(StratifiedShuffleSplit(n_splits=1, train_size=size, random_state=seed).split(np.zeros(len(reviews)), [row.label for row in reviews]))
+                    reviews = [reviews[index] for index in sorted(indices)]
             chosen = selection["champion"]
             pipeline = model_pipeline(chosen["model"], morphology or chosen["morphology"], (1, ngram_max or chosen["ngram_range"][1]), seed=seed, parameter=next(iter(chosen["best_params"].values())))
             print(f"Ajustando {mode}: {len(reviews)} filas, {pipeline.named_steps['nlp'].morphology}...", flush=True)
