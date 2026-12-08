@@ -1,4 +1,4 @@
-"""Bucle básico del Patrón 1 (Tool Use) para el agente de ReviewIQ.
+﻿"""Bucle básico del Patrón 1 (Tool Use) para el agente de ReviewIQ.
 
 Equivalente directo de `01-tool-use/asistente_viaje.py` (`AsistenteViaje`):
     pregunta -> LLM -> tool_use -> ejecutar herramienta -> tool_result -> LLM -> respuesta
@@ -16,14 +16,15 @@ from typing import Any
 from django.conf import settings
 from google.genai import types
 
-from backend.apps.agent.cliente import (
+from backend.apps.agent.core import (
     ClienteLLM,
+    RegistroHerramientas,
+    Traza,
+    crear_registro_herramientas,
     llamadas_de,
     pensamientos_de,
     texto_de,
 )
-from backend.apps.agent.tools import RegistroHerramientas, crear_registro_herramientas
-from backend.apps.agent.trace import Traza
 
 PROMPT_SISTEMA = """Eres el asistente investigador de opiniones en YouTube de ReviewIQ.
 Responde siempre en español, de forma clara, directa y sin emojis.
