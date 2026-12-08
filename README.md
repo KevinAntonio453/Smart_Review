@@ -204,3 +204,33 @@ La próxima fase es **H: verificación final, informe y defensa**. Las métricas
 ## Alcance actual
 
 El sistema tiene frontend conectado y un flujo de navegador comprobado; todavía requiere verificación final desde instalación limpia y preparación de entrega. Las rutas originales `src/` y FastAPI de las guías se adaptan a `ml/` y Django/DRF según ARQUITECTURA.md. Los informes agregados registran resultados reales; los datos de Amazon y los binarios generados se excluyen de Git.
+
+## Fase 2 — Agente Investigador y Comparador en YouTube
+
+Sobre la base del proyecto del primer parcial (commit base `12818d6`), se incorporó un agente agéntico en `backend/apps/agent/` que investiga o compara opiniones reales en YouTube en español y las clasifica con el modelo ML de ReviewIQ (`1-5` estrellas) sin modificar el pipeline entrenado.
+
+### Arquitectura modular por patrón (`backend/apps/agent/`)
+- `core/`: `ClienteLLM` (Gemini vía `google-genai`), `RegistroHerramientas` con validación Pydantic (`buscar_videos_youtube`, `extraer_comentarios_youtube`, `clasificar_comentarios_reviewiq`) y `Traza` thread-safe.
+- `tool_use/`: `AgenteToolUse` (bucle ReAct directo de referencia y consola).
+- `plan_and_execute/`: `EstadoPlan` / `PasoPlan` (`estado_plan.py`), `Planificador` con evaluación previa y replanificación (`planificador.py`) y `Sintetizador` (`sintetizador.py`).
+- `paralelizacion/`: `Ejecutor` concurrente con `ThreadPoolExecutor` (`ejecutor.py`) y cálculo determinista en Python puro (`agregador.py`).
+- Orquestación y API: `AgenteReviewIQ` (`orchestrator.py`), `POST /api/v1/agent/query/` (`views.py`) y runner de consola (`main.py`).
+- Frontend React: pestaña `#/youtube` (`frontend/src/pages/YouTubePage.tsx` + `frontend/src/api/agentApi.ts`).
+
+### Configuración y verificación de Fase 2
+1. Copiar `.env.example` hacia `backend/.env` y definir `GEMINI_API_KEY`, `YOUTUBE_API_KEY` y `GEMINI_MODEL=gemini-2.5-flash` (límites por defecto: `REVIEWIQ_AGENT_MAX_VIDEOS=3`, `REVIEWIQ_AGENT_MAX_COMMENTS=25`, `REVIEWIQ_AGENT_MAX_STEPS=6`).
+2. Instalar dependencias actualizadas en `.venv` (`requirements.txt` / `requirements-dev.txt`).
+3. Ejecutar las pruebas unitarias e integración del backend (sin consumir cuota externa):
+
+```powershell
+$env:USE_SQLITE='1'; .\.venv\Scripts\python.exe manage.py test tests.test_api tests.test_youtube tests.test_agent -v 2
+```
+
+4. Probar el contrato o ejecución en consola y verificar el frontend:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.apps.agent.main --contrato
+cd frontend; npm run build; npm run lint
+```
+
+Ver el informe técnico completo de esta fase en [`docs/INFORME-AGENTE-FASE2.md`](docs/INFORME-AGENTE-FASE2.md).
